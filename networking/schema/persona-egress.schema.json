@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personaphone.dev/schemas/persona-egress.json",
+  "title": "PersonaPhone persona egress configuration",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type":   { "const": "raw" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": ["type", "config_path"],
+      "properties": {
+        "type":         { "const": "wireguard" },
+        "config_path":  { "type": "string" },
+        "mtu":          { "type": "integer", "minimum": 1280, "maximum": 1500 },
+        "kill_switch":  { "type": "boolean", "default": true }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type":        { "const": "tor" },
+        "bridges":     { "type": "array", "items": { "type": "string" } },
+        "guard_country": { "type": "string", "pattern": "^[A-Z]{2}$" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": ["type", "chain"],
+      "properties": {
+        "type":  { "const": "chain" },
+        "chain": {
+          "type": "array",
+          "minItems": 2, "maxItems": 4,
+          "items": { "$ref": "#" }
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

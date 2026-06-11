@@ -1,0 +1,6 @@
+cc_binary {
+    name: "personaphone-netnsd",
+    srcs: ["src/*.cpp"],
+    shared_libs: ["libbase", "liblog"],
+    cflags: ["-Wall", "-Werror", "-Wno-unused-parameter"],
+}

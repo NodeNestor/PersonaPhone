@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="com.personaphone.launcher"
+          coreApp="true"
+          android:sharedUserId="android.uid.system">
+
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS_FULL" />
+    <uses-permission android:name="android.permission.MANAGE_VIRTUAL_MACHINES" />
+    <uses-permission android:name="android.permission.MANAGE_NETWORK_POLICY" />
+    <uses-permission android:name="android.permission.ACCESS_SURFACE_FLINGER" />
+    <uses-permission android:name="personaphone.MANAGE_PERSONAS" />
+
+    <application
+        android:label="PersonaLauncher"
+        android:theme="@style/AppTheme"
+        android:persistent="true"
+        android:supportsRtl="true">
+
+        <activity
+            android:name=".LauncherActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true">
+            <intent-filter android:priority="1000">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".CreatePersonaActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".PersonaSettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".DebugActivity"
+            android:exported="false" />
+
+        <service
+            android:name=".SwitchService"
+            android:exported="false"
+            android:foregroundServiceType="systemExempted" />
+    </application>
+</manifest>

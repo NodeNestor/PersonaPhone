@@ -1,0 +1,13 @@
+cc_binary {
+    name: "android.hardware.nfc-service.personaphone-virt",
+    srcs: ["src/*.cpp"],
+    init_rc: ["nfc-personaphone-virt.rc"],
+    vintf_fragments: ["nfc-personaphone-virt.xml"],
+    shared_libs: [
+        "libbase", "liblog", "libutils", "libbinder_ndk",
+        "android.hardware.nfc-V1-ndk",
+    ],
+    static_libs: ["libpersonaphone-guest-common"],
+    vendor: true,
+    cflags: ["-Wall", "-Werror"],
+}

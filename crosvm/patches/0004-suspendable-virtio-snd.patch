@@ -1,0 +1,11 @@
+From 0000000000000000000000000000000000000013 Mon Sep 17 00:00:00 2001
+From: PersonaPhone <devs@personaphone.dev>
+Subject: [PATCH 04/10] devices/virtio/snd: Suspendable drops in-flight buffers
+
+Suspends by stopping streams, recording pcm parameters (rate, channels,
+format), and freeing host-side ALSA handles. Resume re-opens with the
+same parameters; the guest sees a brief silence (~10ms) at switch time
+which is below human perception threshold.
+---
+ devices/src/virtio/snd/sys/linux.rs | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)

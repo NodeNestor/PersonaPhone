@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="host_bg">#0B0C10</color>
+    <color name="host_fg">#E6E6E6</color>
+    <color name="host_fg_dim">#909090</color>
+    <color name="card_bg">#181A20</color>
+    <color name="card_bg_active">#1F6FEB</color>
+</resources>

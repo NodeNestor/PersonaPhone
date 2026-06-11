@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+  <feature name="personaphone.virtualization_framework" />
+  <feature name="personaphone.host_arbitrator" />
+  <feature name="personaphone.per_persona_netns" />
+
+  <!-- Allowlist apps that may bind MANAGE_PERSONAS -->
+  <permission name="personaphone.MANAGE_PERSONAS">
+    <package name="com.personaphone.launcher" />
+    <package name="com.personaphone.systemui" />
+  </permission>
+</config>

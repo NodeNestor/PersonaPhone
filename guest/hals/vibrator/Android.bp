@@ -1,0 +1,9 @@
+cc_binary {
+    name: "android.hardware.vibrator-service.personaphone-virt",
+    srcs: ["src/Vibrator.cpp"],
+    init_rc: ["vibrator-personaphone-virt.rc"],
+    vintf_fragments: ["vibrator-personaphone-virt.xml"],
+    shared_libs: ["libbase","liblog","libutils","libbinder_ndk","android.hardware.vibrator-V2-ndk"],
+    static_libs: ["libpersonaphone-guest-common"],
+    vendor: true,
+}

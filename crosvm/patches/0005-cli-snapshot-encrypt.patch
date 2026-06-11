@@ -1,0 +1,12 @@
+From 0000000000000000000000000000000000000014 Mon Sep 17 00:00:00 2001
+From: PersonaPhone <devs@personaphone.dev>
+Subject: [PATCH 05/10] crosvm: --snapshot-encrypt and --restore-on-start
+
+Adds two CLI flags. --snapshot-encrypt=PATH wraps the snapshot writer with
+the KeystoreSealedFile AsyncWrite (see src/snapshot/sealed.rs) which
+encrypts on the fly using a Trusty-sealed AEAD key. --restore-on-start
+causes crosvm to load the snapshot file at boot instead of cold-starting.
+---
+ src/crosvm/cmdline.rs        | 12 ++++++++++++
+ src/snapshot/cli_integration.rs | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 40 insertions(+)

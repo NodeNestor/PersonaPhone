@@ -1,0 +1,56 @@
+# Build outputs
+out/
+build/
+*.o
+*.a
+*.so
+*.apk
+*.img
+*.zip
+
+# AOSP / kernel build dirs
+aosp/
+aosp-graphene/
+kernel/
+cf/
+crosvm/target/
+**/target/
+**/.cargo/
+
+# Test logs
+test-logs/
+test-results/
+
+# Signing keys (NEVER commit)
+tools/signing/keys/
+*.pem
+*.bin
+*.pkmd
+*.cer
+!docs/example.pem
+
+# Snapshot files
+*.snapshot
+/data/personas/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.swp
+.pytest_cache/
+.claude/
+
+# Local config
+.env
+.env.local
+local.conf
+.repo/
+
+# Symlinks staged for AOSP integration (duplicates of originals,
+# repointed at integrate-aosp.sh time). Git on WSL-on-Windows can't index
+# them — and the originals at guest/ + host/overlays/ are the truth.
+host/device/personaphone/guest/
+host/device/personaphone/overlay/personaphone-overlay

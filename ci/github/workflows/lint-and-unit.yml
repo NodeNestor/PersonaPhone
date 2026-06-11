@@ -1,0 +1,61 @@
+name: lint-and-unit
+on:
+  push: { branches: ["**"] }
+  pull_request:
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install lint tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck python3-pip
+          python3 -m pip install ruff==0.5.* yamllint
+      - name: Shell lint
+        run: |
+          shopt -s globstar
+          shellcheck -x tools/**/*.sh tests/**/*.sh networking/**/*.sh \
+                        host/**/*.sh ci/**/*.sh
+      - name: Python lint
+        run: ruff check tools/ tests/ host/ guest/
+      - name: YAML lint
+        run: yamllint ci/ host/ guest/ networking/
+      - name: AIDL syntax check
+        run: ./tools/test/aidl-lint.sh
+
+  python-sim:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y shellcheck cargo build-essential
+          python3 -m pip install pytest cryptography pyyaml jsonschema zstandard
+      - name: Pre-flash gate (full sim + unit + lint)
+        run: bash tools/test/gate.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-logs
+          path: |
+            out/cpp-unit/
+            ~/.personaphone-cargo/
+
+  unit:
+    runs-on: ubuntu-24.04
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: ./tools/build/setup-host.sh
+      - name: Build core
+        run: ./tools/build/build-crosvm.sh
+      - name: Unit tests
+        run: ./tools/test/run.sh --suite unit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: unit-logs, path: out/test-logs/ }

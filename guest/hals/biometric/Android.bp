@@ -1,0 +1,25 @@
+cc_binary {
+    name: "android.hardware.biometrics.fingerprint-service.personaphone-virt",
+    srcs: ["src/Fingerprint.cpp"],
+    init_rc: ["biometric-personaphone-virt.rc"],
+    vintf_fragments: ["biometric-personaphone-virt.xml"],
+    shared_libs: [
+        "libbase", "liblog", "libutils", "libbinder_ndk",
+        "android.hardware.biometrics.fingerprint-V3-ndk",
+    ],
+    static_libs: ["libpersonaphone-guest-common"],
+    vendor: true,
+}
+
+cc_binary {
+    name: "android.hardware.biometrics.face-service.personaphone-virt",
+    srcs: ["src/Face.cpp"],
+    init_rc: ["biometric-personaphone-virt.rc"],
+    vintf_fragments: ["biometric-personaphone-virt.xml"],
+    shared_libs: [
+        "libbase", "liblog", "libutils", "libbinder_ndk",
+        "android.hardware.biometrics.face-V3-ndk",
+    ],
+    static_libs: ["libpersonaphone-guest-common"],
+    vendor: true,
+}

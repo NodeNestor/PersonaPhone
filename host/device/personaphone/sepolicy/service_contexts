@@ -1,0 +1,3 @@
+com.personaphone.IPersonaService/default          u:object_r:personad_service:s0
+persona                                           u:object_r:personad_service:s0
+cuttlefish                                        u:object_r:personaphone_cuttlefishd_service:s0

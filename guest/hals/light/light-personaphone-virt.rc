@@ -1,0 +1,4 @@
+service vendor.light-personaphone-virt /vendor/bin/hw/android.hardware.light-service.personaphone-virt
+    class hal
+    user system
+    group system

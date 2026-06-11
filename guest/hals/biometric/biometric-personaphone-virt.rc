@@ -1,0 +1,9 @@
+service vendor.biometric-fp-personaphone-virt /vendor/bin/hw/android.hardware.biometrics.fingerprint-service.personaphone-virt
+    class hal
+    user system
+    group system input
+
+service vendor.biometric-face-personaphone-virt /vendor/bin/hw/android.hardware.biometrics.face-service.personaphone-virt
+    class hal
+    user system
+    group system input camera

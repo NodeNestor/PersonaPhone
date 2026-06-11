@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Custom permission for managing personas. Signature-only. -->
+    <permission name="personaphone.MANAGE_PERSONAS"
+                android:protectionLevel="signature|privileged"
+                android:label="@string/permlab_manage_personas"
+                android:description="@string/permdesc_manage_personas" />
+    <string name="permlab_manage_personas">manage personas</string>
+    <string name="permdesc_manage_personas">Allows the app to create, destroy, suspend, and switch personas.</string>
+</resources>

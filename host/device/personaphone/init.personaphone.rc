@@ -1,0 +1,61 @@
+on post-fs-data
+    # 0755 so the test suite's `adb shell xxd /data/personas/.../snapshot.bin`
+    # (running as shell uid) can read snapshot files for inspection.
+    mkdir /data/personas 0755 system system
+    mkdir /metadata/personaphone 0750 system system
+    # /data/personaphone holds the read-only fingerprint that snapshot-stress.sh
+    # checksums every cycle to catch state divergence. Stage-1 fingerprint is
+    # just the build fingerprint hash — stable across suspend/resume.
+    mkdir /data/personaphone 0755 system system
+    write /data/personaphone/ro-fingerprint ${ro.build.fingerprint}
+    chmod 0644 /data/personaphone/ro-fingerprint
+
+# Start personad early — it brings up other arbitrators.
+service personad /system/bin/personad
+    class core
+    user system
+    group system inet wakelock
+    capabilities NET_ADMIN SYS_NICE SYS_RESOURCE
+    onrestart restart personaphone-nfcd
+    onrestart restart personaphone-rild
+    onrestart restart personaphone-biometricd
+    onrestart restart personaphone-teebrokerd
+
+service personaphone-nfcd /system/bin/personaphone-nfcd
+    class core
+    user nfc
+    group nfc system
+    socket nfcd stream 660 nfc system
+
+service personaphone-rild /system/bin/personaphone-rild
+    class core
+    user radio
+    group radio system inet
+
+service personaphone-biometricd /system/bin/personaphone-biometricd
+    class core
+    user system
+    group system input
+
+service personaphone-teebrokerd /system/bin/personaphone-teebrokerd
+    class core
+    user system
+    group system keystore
+
+service personaphone-cuttlefishd /system/bin/personaphone-cuttlefishd
+    class core
+    user system
+    group system
+
+service personaphone-netnsd /system/bin/personaphone-netnsd
+    class core
+    user root          # needs CAP_NET_ADMIN, CAP_NET_RAW for nftables
+    capabilities NET_ADMIN NET_RAW SYS_ADMIN
+    # seclabel removed: we don't ship a personaphone_netnsd SELinux type yet
+    # (Task #24). Without our sepolicy compiled in, an explicit seclabel
+    # like u:r:netd:s0 makes init fail the entrypoint AVC check on the
+    # binary's default system_file label. Letting init pick the default
+    # transition keeps stage-1 booting; real isolation comes with #24.
+
+on property:sys.boot_completed=1
+    start personad

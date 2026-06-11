@@ -1,0 +1,29 @@
+name: release
+on:
+  push: { tags: ['v*'] }
+jobs:
+  release:
+    runs-on: [self-hosted, drone-aosp-builder]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./tools/build/check-host.sh
+      - run: ./tools/build/sync-sources.sh
+      - name: Build + sign
+        env: { KEY_PASSPHRASE: ${{ secrets.AVB_KEY_PASSPHRASE }} }
+        run: ./tools/build/build-all.sh
+
+      - name: Reproducibility check
+        run: ./tools/build/verify-reproducibility.sh "$GITHUB_SHA"
+
+      - name: e2e on staging Pixel pool
+        env: { ADB_SERIAL: ${{ secrets.STAGING_PIXEL_SERIAL }} }
+        run: ./tools/test/run.sh --suite e2e --device "$ADB_SERIAL"
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/signed/personaphone-*-factory.zip
+            out/signed/personaphone-*-ota.zip
+            out/signed/sbom.json
+          generate_release_notes: true

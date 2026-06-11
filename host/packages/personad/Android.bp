@@ -1,0 +1,56 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+aidl_interface {
+    name: "personaphone-aidl",
+    srcs: ["aidl/**/*.aidl"],
+    local_include_dir: "aidl",
+    // `unstable: true` because this is an internal interface between our
+    // own daemons, not exposed to third parties — and it skips the API
+    // dump check that would otherwise require an aidl_api/ snapshot.
+    unstable: true,
+    host_supported: false,
+    backend: {
+        java:    { sdk_version: "module_current", apex_available: ["//apex_available:platform"] },
+        cpp:     { enabled: true, apex_available: ["//apex_available:platform"] },
+        ndk:     { enabled: true, apex_available: ["//apex_available:platform"] },
+    },
+}
+
+cc_binary {
+    name: "personad",
+    srcs: [
+        "src/main.cpp",
+        "src/PersonaService.cpp",
+        "src/PersonaStateMachine.cpp",
+        "src/VmController.cpp",
+        "src/ArbiterClient.cpp",
+        "src/SurfaceSwitcher.cpp",
+    ],
+    shared_libs: [
+        "libbase", "libbinder_ndk", "liblog", "libutils",
+        "libcutils",
+        // android.system.virtualizationservice-ndk is com.android.virt /
+        // com.android.compos apex-only; not available to platform binaries.
+        // The real hookup is stage-2 (Task #22).
+    ],
+    static_libs: [
+        "personaphone-aidl-ndk",
+    ],
+    cflags: ["-Wall", "-Werror", "-Wextra", "-Wno-unused-parameter", "-DUSE_NDK_BINDER"],
+    apex_available: ["//apex_available:platform"],
+    // init.personaphone.rc is installed as a prebuilt_etc by the device
+    // tree's own Android.bp (see device/personaphone/personaphone/Android.bp).
+    // Declaring it here with a relative ../.. path makes Soong reject the
+    // module ("Path is outside directory").
+}
+
+cc_test {
+    name: "personad_unit_tests",
+    srcs: ["test/*.cpp", "src/PersonaStateMachine.cpp"],
+    static_libs: ["libgtest", "libgmock"],
+    shared_libs: ["libbase", "liblog"],
+    cflags: ["-Wall", "-Werror", "-DUNIT_TEST"],
+    test_suites: ["device-tests"],
+}

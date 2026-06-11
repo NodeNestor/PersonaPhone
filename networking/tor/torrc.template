@@ -1,0 +1,19 @@
+# Template Tor config for a persona netns.
+# Substituted by apply-egress.sh — see {{}} placeholders.
+
+DataDirectory /var/lib/tor/{{NS}}
+SocksPort 127.0.0.1:{{SOCKS_PORT}}
+TransPort 127.0.0.1:{{TRANS_PORT}}
+DNSPort 127.0.0.1:{{DNS_PORT}}
+
+ExitRelay 0
+ClientOnly 1
+ExcludeExitNodes {AU},{CA},{FR},{DE},{IT},{NZ},{NO},{ES},{SE},{GB},{US}
+StrictNodes 0
+
+# Less aggressive circuit churn so connections survive persona switch.
+MaxCircuitDirtiness 600
+NewCircuitPeriod 30
+
+ControlPort 127.0.0.1:{{CONTROL_PORT}}
+CookieAuthentication 1

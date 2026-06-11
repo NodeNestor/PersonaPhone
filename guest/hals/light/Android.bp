@@ -1,0 +1,9 @@
+cc_binary {
+    name: "android.hardware.light-service.personaphone-virt",
+    srcs: ["src/Lights.cpp"],
+    init_rc: ["light-personaphone-virt.rc"],
+    vintf_fragments: ["light-personaphone-virt.xml"],
+    shared_libs: ["libbase","liblog","libutils","libbinder_ndk","android.hardware.light-V2-ndk"],
+    static_libs: ["libpersonaphone-guest-common"],
+    vendor: true,
+}

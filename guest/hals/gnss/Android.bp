@@ -1,0 +1,9 @@
+cc_binary {
+    name: "android.hardware.gnss-service.personaphone-virt",
+    srcs: ["src/Gnss.cpp"],
+    init_rc: ["gnss-personaphone-virt.rc"],
+    vintf_fragments: ["gnss-personaphone-virt.xml"],
+    shared_libs: ["libbase","liblog","libutils","libbinder_ndk","android.hardware.gnss-V4-ndk"],
+    static_libs: ["libpersonaphone-guest-common"],
+    vendor: true,
+}

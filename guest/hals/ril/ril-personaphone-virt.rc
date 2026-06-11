@@ -1,0 +1,4 @@
+service vendor.ril-personaphone-virt /vendor/bin/hw/android.hardware.radio-service.personaphone-virt
+    class hal
+    user radio
+    group radio system inet

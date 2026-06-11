@@ -1,0 +1,16 @@
+{
+  "uuid": "1b3e9c70-1e1e-4f6a-9c0a-aa8c1f0e0fee",
+  "app_name": "persona_seal",
+  "min_heap": 16384,
+  "min_stack": 8192,
+  "mgmt_flags": { "non_critical_app": false, "restart_on_exit": true },
+  "ports": [
+    {
+      "name": "com.personaphone.persona_seal",
+      "num_recv_bufs": 8,
+      "recv_buf_size": 8192,
+      "flags": [ "TIPC_FLAG_NS_ALLOWED" ]
+    }
+  ],
+  "version": "1.0.0"
+}

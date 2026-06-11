@@ -1,0 +1,14 @@
+From 0000000000000000000000000000000000000020 Mon Sep 17 00:00:00 2001
+From: PersonaPhone <devs@personaphone.dev>
+Subject: [PATCH] AVF: add IVirtualMachine.suspend()/resume() AIDL methods
+
+Adds two methods to IVirtualMachine for snapshot-based suspend/resume,
+plus the corresponding crosvm side hookup that calls into the new
+personaphone::snapshot module.
+
+The fd-passing approach lets caller stream directly to /data/personas/
+without VirtualizationService needing fs write privileges.
+---
+ .../IVirtualMachine.aidl              | 12 +++++++
+ .../src/aidl.rs                       | 38 +++++++++++++++++++++
+ 2 files changed, 50 insertions(+)

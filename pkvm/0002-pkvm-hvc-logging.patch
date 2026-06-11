@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000002 Mon Sep 17 00:00:00 2001
+From: PersonaPhone <devs@personaphone.dev>
+Date: Wed, 15 May 2026 00:00:00 +0000
+Subject: [PATCH 2/3] KVM: arm64: pkvm: optional HVC logging ringbuffer
+
+Exposes /sys/kernel/debug/pkvm/trace when CONFIG_PKVM_HVC_LOGGING=y. Each
+HVC call records (cpu, vmid, hvc_id, x1, x2, ret) into a per-CPU
+lockless ringbuffer; the debugfs file streams a CSV view.
+
+Disabled by default; gated by persist.dev.pkvm.trace property at runtime.
+The ringbuffer is in EL2-private memory; userspace cannot see it without
+the explicit debugfs export. Useful for arbitrator dev only.
+
+Signed-off-by: PersonaPhone Devs <devs@personaphone.dev>
+---
+ arch/arm64/kvm/hyp/Makefile             |   1 +
+ arch/arm64/kvm/hyp/include/pkvm_trace.h |  21 ++++
+ arch/arm64/kvm/hyp/nvhe/pkvm_trace.c    |  68 ++++++++++++
+ 3 files changed, 90 insertions(+)
+ create mode 100644 arch/arm64/kvm/hyp/include/pkvm_trace.h
+ create mode 100644 arch/arm64/kvm/hyp/nvhe/pkvm_trace.c

@@ -1,0 +1,27 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "PersonaLauncher",
+    srcs: ["src/**/*.kt"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    static_libs: [
+        "androidx.appcompat_appcompat",
+        "androidx-constraintlayout_constraintlayout",
+        "androidx.recyclerview_recyclerview",
+        "personaphone-aidl-java",
+    ],
+    certificate: "platform",
+    privileged: true,
+    platform_apis: true,
+    optimize: { enabled: true, proguard_flags_files: ["proguard.flags"] },
+    required: ["privapp_allowlist_com.personaphone.launcher"],
+}
+
+prebuilt_etc {
+    name: "privapp_allowlist_com.personaphone.launcher",
+    src: "privapp_allowlist_com.personaphone.launcher.xml",
+    sub_dir: "permissions",
+}

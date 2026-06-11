@@ -1,0 +1,28 @@
+name: cuttlefish
+on:
+  push: { branches: [main] }
+  pull_request: { branches: [main] }
+  workflow_dispatch:
+jobs:
+  cuttlefish:
+    runs-on: [self-hosted, drone-aosp-builder]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate host
+        run: ./tools/build/check-host.sh
+      - name: Sync sources
+        run: ./tools/build/sync-sources.sh
+      - name: Build all
+        env: { KEY_PASSPHRASE: ${{ secrets.AVB_KEY_PASSPHRASE }} }
+        run: ./tools/build/build-all.sh
+      - name: Cuttlefish suite
+        run: ./tools/test/run.sh --suite cuttlefish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: cuttlefish-logs, path: out/test-logs/ }
+      - name: Persona switch latency profile
+        if: success()
+        run: ./tools/test/run.sh --suite cuttlefish --profile
+      - uses: actions/upload-artifact@v4
+        with: { name: cuttlefish-profile, path: out/profile/ }

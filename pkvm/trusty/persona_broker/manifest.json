@@ -1,0 +1,16 @@
+{
+  "uuid": "2b3e9c70-2e1e-4f6a-9c0a-aa8c1f0e0fee",
+  "app_name": "persona_broker",
+  "min_heap": 32768,
+  "min_stack": 16384,
+  "mgmt_flags": { "non_critical_app": false, "restart_on_exit": true },
+  "ports": [
+    {
+      "name": "com.personaphone.persona_broker",
+      "num_recv_bufs": 16,
+      "recv_buf_size": 16384,
+      "flags": [ "TIPC_FLAG_NS_ALLOWED" ]
+    }
+  ],
+  "version": "1.0.0"
+}

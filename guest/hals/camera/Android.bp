@@ -1,0 +1,11 @@
+// Camera HAL: forwards to host camera arbitrator via vsock 5009. Background
+// personas: CAMERA_DISCONNECTED.
+cc_binary {
+    name: "android.hardware.camera.provider-service.personaphone-virt",
+    srcs: ["src/CameraProvider.cpp"],
+    init_rc: ["camera-personaphone-virt.rc"],
+    vintf_fragments: ["camera-personaphone-virt.xml"],
+    shared_libs: ["libbase","liblog","libutils","libbinder_ndk","android.hardware.camera.provider-V2-ndk"],
+    static_libs: ["libpersonaphone-guest-common"],
+    vendor: true,
+}

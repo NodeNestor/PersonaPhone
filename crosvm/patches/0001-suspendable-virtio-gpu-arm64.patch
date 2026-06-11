@@ -1,0 +1,15 @@
+From 0000000000000000000000000000000000000010 Mon Sep 17 00:00:00 2001
+From: PersonaPhone <devs@personaphone.dev>
+Subject: [PATCH 01/10] devices/virtio/gpu: implement Suspendable for gfxstream ARM64
+
+The gfxstream virtio-gpu backend on ARM didn't implement the `Suspendable`
+trait — its host-side state (gralloc handles, gfxstream-renderer state)
+isn't serializable as-is. We add a `gfxstream_renderer_save_snapshot`
+hook (already exists upstream but not wired) and persist it as opaque
+bytes; on resume the host re-imports.
+
+---
+ devices/src/virtio/gpu/mod.rs         | 28 ++++++++++++++++++++++++++-
+ devices/src/virtio/gpu/snapshot.rs    | 35 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 62 insertions(+), 1 deletion(-)
+ create mode 100644 devices/src/virtio/gpu/snapshot.rs

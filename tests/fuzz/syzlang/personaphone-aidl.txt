@@ -1,0 +1,13 @@
+# IPersonaService AIDL surface. Driver bound via service manager.
+include <linux/binder.h>
+resource binder_fd[fd]
+openat$binder(fd const[AT_FDCWD], file ptr[in, string["/dev/binder"]], flags const[O_RDWR], mode const[0]) binder_fd
+ioctl$BINDER_WRITE_READ(fd binder_fd, cmd const[BINDER_WRITE_READ], arg ptr[in, binder_write_read_personaphone])
+binder_write_read_personaphone {
+    write_size      bytesize[write_buffer, int64]
+    write_consumed  int64
+    write_buffer    ptr64[in, array[int8]]
+    read_size       bytesize[read_buffer, int64]
+    read_consumed   int64
+    read_buffer     ptr64[out, array[int8]]
+}

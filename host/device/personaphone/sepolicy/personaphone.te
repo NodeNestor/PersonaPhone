@@ -1,0 +1,84 @@
+# Stage-1 SELinux policy for PersonaPhone daemons.
+# Permissive types so we can boot + observe denials without blocking.
+# Stage-2 (Task #24) will lock these down with real allow rules.
+
+type personad,                domain, coredomain;
+type personad_exec,           system_file_type, exec_type, file_type;
+
+type personaphone_nfcd,       domain, coredomain;
+type personaphone_nfcd_exec,  system_file_type, exec_type, file_type;
+
+type personaphone_rild,       domain, coredomain;
+type personaphone_rild_exec,  system_file_type, exec_type, file_type;
+
+type personaphone_biometricd, domain, coredomain;
+type personaphone_biometricd_exec, system_file_type, exec_type, file_type;
+
+type personaphone_teebrokerd, domain, coredomain;
+type personaphone_teebrokerd_exec, system_file_type, exec_type, file_type;
+
+type personaphone_netnsd,     domain, coredomain;
+type personaphone_netnsd_exec, system_file_type, exec_type, file_type;
+
+type personaphone_cuttlefishd, domain, coredomain;
+type personaphone_cuttlefishd_exec, system_file_type, exec_type, file_type;
+
+# Labels for files under /system/etc/personaphone/ (helper scripts personad
+# invokes via system()). The exec subtype is for shell scripts that personad
+# fork/execs; the data subtype is for plain data files.
+type personaphone_etc_file,   system_file_type, file_type;
+type personaphone_etc_exec,   system_file_type, exec_type, file_type;
+
+# personad fork/execs host-isolate.sh; allow exec_no_trans so it runs in
+# personad's domain (no need for a separate isolated-shell domain).
+allow personad personaphone_etc_exec:file { read getattr execute execute_no_trans open };
+allow personad personaphone_etc_file:dir  { search getattr };
+# Toggling host services via ctl.start/ctl.stop properties from personad.
+set_prop(personad, ctl_default_prop)
+
+# Service-manager label for personad's published binder service.
+# Without this, the service lands on default_android_service and
+# system_app (PersonaLauncher) cannot find it.
+type personad_service, service_manager_type;
+type personaphone_cuttlefishd_service, service_manager_type;
+
+# Wire up init -> domain transitions on exec.
+init_daemon_domain(personad)
+init_daemon_domain(personaphone_nfcd)
+init_daemon_domain(personaphone_rild)
+init_daemon_domain(personaphone_biometricd)
+init_daemon_domain(personaphone_teebrokerd)
+init_daemon_domain(personaphone_netnsd)
+init_daemon_domain(personaphone_cuttlefishd)
+
+# personad must be able to publish + own its binder service.
+allow personad personad_service:service_manager { add find };
+# PersonaLauncher (system uid -> system_app domain) must be able to find it.
+allow system_app personad_service:service_manager find;
+# platform_app domain may also host the launcher in some configs.
+allow platform_app personad_service:service_manager find;
+
+# PersonaLauncher needs to make binder calls into personad (and receive
+# observer callbacks back). binder_call() expands to: A->B call/transfer,
+# B->A transfer, plus reciprocal fd:use.
+binder_call(system_app, personad)
+binder_call(platform_app, personad)
+# `adb shell cmd persona ...` runs under the shell domain.
+allow shell personad_service:service_manager find;
+binder_call(shell, personad)
+
+# personaphone-cuttlefishd registers and serves the `cuttlefish` service.
+allow personaphone_cuttlefishd personaphone_cuttlefishd_service:service_manager { add find };
+allow shell personaphone_cuttlefishd_service:service_manager find;
+binder_call(shell, personaphone_cuttlefishd)
+
+# Stage-1: blanket permissive so daemons can do whatever they need without
+# us having to enumerate every allow rule yet. Audit log will tell us what
+# to lock down for stage-2.
+permissive personad;
+permissive personaphone_nfcd;
+permissive personaphone_rild;
+permissive personaphone_biometricd;
+permissive personaphone_teebrokerd;
+permissive personaphone_netnsd;
+permissive personaphone_cuttlefishd;

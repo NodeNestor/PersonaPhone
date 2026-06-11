@@ -1,0 +1,9 @@
+// Display HAL piggybacks on AOSP's android.hardware.graphics.composer3 over
+// virtio-gpu (gfxstream). We just need a small device config + vintf manifest;
+// no custom binary.
+prebuilt_etc {
+    name: "personaphone-display-vintf",
+    src: "display-personaphone-virt.xml",
+    sub_dir: "vintf",
+    vendor: true,
+}

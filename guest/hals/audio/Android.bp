@@ -1,0 +1,7 @@
+// Audio HAL: virtio-snd, AOSP's stock IAudio over the virtio-snd driver.
+prebuilt_etc {
+    name: "personaphone-audio-vintf",
+    src: "audio-personaphone-virt.xml",
+    sub_dir: "vintf",
+    vendor: true,
+}

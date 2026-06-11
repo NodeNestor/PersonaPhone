@@ -1,0 +1,32 @@
+# syzkaller description for PersonaPhone arbiter vsock surface.
+# https://github.com/google/syzkaller/blob/master/docs/syscall_descriptions.md
+include <linux/vm_sockets.h>
+include <sys/socket.h>
+
+resource vsock_fd[fd]
+
+socket$vsock(domain const[AF_VSOCK], type const[SOCK_STREAM], proto const[0]) vsock_fd
+connect$personaphone_arbiter(fd vsock_fd, addr ptr[in, sockaddr_vm], len bytesize[addr])
+sendmsg$personaphone(fd vsock_fd, msg ptr[in, msghdr_personaphone], flags flags[send_flags])
+
+sockaddr_vm {
+    family       const[AF_VSOCK, int16]
+    reserved1    const[0, int16]
+    port         flags[personaphone_ports, int32]
+    cid          flags[vsock_cids, int32]
+    zero         array[const[0, int8], 4]
+}
+
+personaphone_ports = 5001, 5002, 5003, 5004, 5005, 5006, 5007, 5008, 5009
+vsock_cids        = VMADDR_CID_HOST, VMADDR_CID_ANY, 1, 2, 3, 4, 5
+
+# Single fuzzed frame.
+msghdr_personaphone {
+    iov         ptr[in, iovec_in]
+    iovlen      bytesize[iov]
+}
+
+iovec_in {
+    base        ptr[in, array[int8]]
+    len         bytesize[base]
+}

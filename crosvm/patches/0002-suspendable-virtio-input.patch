@@ -1,0 +1,9 @@
+From 0000000000000000000000000000000000000011 Mon Sep 17 00:00:00 2001
+From: PersonaPhone <devs@personaphone.dev>
+Subject: [PATCH 02/10] devices/virtio/input: Suspendable serializes queue state
+
+Suspends virtio-input by draining the eventq and recording it, plus the
+worker-thread cursor, so a resumed pVM sees the same queue empty/full state.
+---
+ devices/src/virtio/input/mod.rs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)

@@ -1,0 +1,9 @@
+cc_binary {
+    name: "android.hardware.sensors-service.personaphone-virt",
+    srcs: ["src/Sensors.cpp"],
+    init_rc: ["sensors-personaphone-virt.rc"],
+    vintf_fragments: ["sensors-personaphone-virt.xml"],
+    shared_libs: ["libbase","liblog","libutils","libbinder_ndk","android.hardware.sensors-V2-ndk"],
+    static_libs: ["libpersonaphone-guest-common"],
+    vendor: true,
+}

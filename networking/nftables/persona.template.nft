@@ -1,0 +1,56 @@
+# nftables policy template for a persona network namespace.
+# Variables are substituted by networking/nftables/apply.sh:
+#   NS              netns name (e.g. persona_0)
+#   PERSONA_ID      integer 0-7
+#   EGRESS_TYPE     raw|wireguard|tor|chain
+#   TOR_TRANS_PORT  used when EGRESS_TYPE=tor
+#   EGRESS_RULES    lines inserted into the egress_redirect chain
+
+table inet personaphone {
+
+    set persona_subnets {
+        type ipv4_addr; flags interval
+        elements = { 10.0.0.0/8 }
+    }
+
+    chain input {
+        type filter hook input priority 0; policy drop;
+        ct state established,related accept
+        iif lo accept
+        # Allow DHCP from our own dnsmasq.
+        udp dport 67 accept
+        udp dport 68 accept
+        # Allow our virt HAL vsock — not actually IP traffic but listed for clarity.
+        # Other personas are unreachable: their netns is isolated by construction.
+    }
+
+    chain output {
+        type filter hook output priority 0; policy drop;
+        ct state established,related accept
+        oif lo accept
+
+        # Allow DNS only via our namespace-local resolver.
+        ip daddr 10.{{PERSONA_ID}}.0.1 udp dport 53 accept
+        ip daddr 10.{{PERSONA_ID}}.0.1 tcp dport 53 accept
+
+        # Drop traffic destined to *other* persona subnets.
+        ip daddr @persona_subnets ip daddr != 10.{{PERSONA_ID}}.0.0/24 drop
+
+        # Drop link-local + multicast.
+        ip daddr 169.254.0.0/16 drop
+        ip daddr 224.0.0.0/4 drop
+
+        # Disable IPv6 by default.
+        meta nfproto ipv6 drop
+    }
+
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+    }
+
+    # Egress-specific redirects.
+    chain egress_redirect {
+        type nat hook output priority -100;
+{{EGRESS_RULES}}
+    }
+}

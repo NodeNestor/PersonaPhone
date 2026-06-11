@@ -1,0 +1,11 @@
+From 0000000000000000000000000000000000000012 Mon Sep 17 00:00:00 2001
+From: PersonaPhone <devs@personaphone.dev>
+Subject: [PATCH 03/10] devices/virtio/vhost-vsock: Suspendable
+
+vhost-vsock holds kernel-side state in /dev/vhost-vsock. We capture
+{cid, fd state} and reapply on resume; in-flight packets are discarded
+(arbitrators are crash-only so they'll redrive). The arbitrator-side
+re-handshakes after resume.
+---
+ devices/src/virtio/vhost/vsock.rs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)

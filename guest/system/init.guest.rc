@@ -1,0 +1,13 @@
+# Guest pVM init customizations.
+on init
+    # Snapshot resumed: skip cold-boot animation, jump straight into the user's
+    # last surface.
+    setprop ro.config.bootanim false
+
+on property:ro.personaphone.persona.reset_on_boot=1
+    # Burner persona — wipe /data on every boot so each session starts clean.
+    exec - root root -- /system/bin/wipe-data-burner.sh
+
+on property:sys.boot_completed=1
+    # Tell the host arbitrators we're up and request foreground status.
+    exec - system system -- /system/bin/persona-hello.sh

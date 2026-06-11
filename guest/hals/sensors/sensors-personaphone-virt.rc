@@ -1,0 +1,4 @@
+service vendor.sensors-personaphone-virt /vendor/bin/hw/android.hardware.sensors-service.personaphone-virt
+    class hal
+    user system
+    group system

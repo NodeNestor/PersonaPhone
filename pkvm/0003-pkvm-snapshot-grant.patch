@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000003 Mon Sep 17 00:00:00 2001
+From: PersonaPhone <devs@personaphone.dev>
+Date: Wed, 15 May 2026 00:00:00 +0000
+Subject: [PATCH 3/3] KVM: arm64: pkvm: HVC for snapshot-page-grant
+
+Adds a new HVC (HVC_PKVM_SNAPSHOT_GRANT) the host calls to obtain a
+read-only mapping of a pVM's guest memory during snapshot capture. The
+host writes the resulting pages into the snapshot file then issues
+HVC_PKVM_SNAPSHOT_REVOKE, which unmaps and re-protects the pages.
+
+This is the minimal interface required for crosvm's snapshot path; doing
+it through normal stage-2 sharing would require the host to mediate the
+whole memory which would be much slower.
+
+Signed-off-by: PersonaPhone Devs <devs@personaphone.dev>
+---
+ arch/arm64/include/asm/kvm_pkvm.h     |  4 ++++
+ arch/arm64/kvm/hyp/nvhe/hyp-main.c    | 12 ++++++++++++
+ arch/arm64/kvm/hyp/nvhe/mem_protect.c | 40 +++++++++++++++++++++++++++
+ 3 files changed, 56 insertions(+)

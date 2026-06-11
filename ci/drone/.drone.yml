@@ -1,0 +1,62 @@
+---
+kind: pipeline
+type: docker
+name: aosp-build
+trigger:
+  branch: [main]
+  event: [push, pull_request]
+platform: { os: linux, arch: amd64 }
+node: { runner: aosp-builder }
+
+steps:
+  - name: sync
+    image: personaphone/build-env:latest
+    pull: always
+    commands:
+      - ./tools/build/sync-sources.sh
+
+  - name: kernel
+    image: personaphone/build-env:latest
+    commands: [./tools/build/build-kernel.sh]
+
+  - name: crosvm
+    image: personaphone/build-env:latest
+    depends_on: [kernel]
+    commands: [./tools/build/build-crosvm.sh]
+
+  - name: host-aosp
+    image: personaphone/build-env:latest
+    depends_on: [kernel]
+    commands: [./tools/build/build-host-aosp.sh]
+
+  - name: guest-images
+    image: personaphone/build-env:latest
+    depends_on: [host-aosp]
+    commands:
+      - for mk in guest/personas/*.mk; do ./tools/build/build-guest.sh "$(basename "$mk" .mk)"; done
+
+  - name: sign
+    image: personaphone/build-env:latest
+    depends_on: [guest-images, crosvm]
+    environment:
+      KEY_PASSPHRASE: { from_secret: avb_key_passphrase }
+      STOCK_FACTORY:  /var/cache/factory/latest.zip
+    commands: [./tools/signing/sign-all.sh]
+
+  - name: cuttlefish
+    image: personaphone/build-env:latest
+    depends_on: [sign]
+    privileged: true       # nested KVM needs /dev/kvm
+    commands: [./tools/test/run.sh --suite cuttlefish]
+
+  - name: archive
+    image: alpine
+    depends_on: [cuttlefish]
+    commands:
+      - tar czf personaphone-${DRONE_COMMIT_SHA:0:8}.tgz out/signed/
+
+volumes:
+  - name: workspace
+    host: { path: /srv/personaphone/workspace }
+  - name: ccache
+    host: { path: /srv/personaphone/ccache }

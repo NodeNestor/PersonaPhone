@@ -1,0 +1,9 @@
+/system/bin/personad                       u:object_r:personad_exec:s0
+/system/bin/personaphone-nfcd              u:object_r:personaphone_nfcd_exec:s0
+/system/bin/personaphone-rild              u:object_r:personaphone_rild_exec:s0
+/system/bin/personaphone-biometricd        u:object_r:personaphone_biometricd_exec:s0
+/system/bin/personaphone-teebrokerd        u:object_r:personaphone_teebrokerd_exec:s0
+/system/bin/personaphone-netnsd            u:object_r:personaphone_netnsd_exec:s0
+/system/bin/personaphone-cuttlefishd       u:object_r:personaphone_cuttlefishd_exec:s0
+/system/etc/personaphone(/.*)?             u:object_r:personaphone_etc_file:s0
+/system/etc/personaphone/host-isolate\.sh  u:object_r:personaphone_etc_exec:s0

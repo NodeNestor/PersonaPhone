@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PersonaLauncher</string>
+    <string-array name="persona_images">
+        <item>grapheneos</item>
+        <item>stock-pixel</item>
+        <item>burner</item>
+    </string-array>
+</resources>

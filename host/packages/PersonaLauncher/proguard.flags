@@ -1,0 +1,3 @@
+-keep class com.personaphone.** { *; }
+-keep interface com.personaphone.** { *; }
+-keep class * extends com.personaphone.IPersonaObserver$Stub { *; }

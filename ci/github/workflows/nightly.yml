@@ -1,0 +1,30 @@
+name: nightly
+on:
+  schedule:
+    - cron: '0 5 * * *'   # 05:00 UTC daily
+  workflow_dispatch:
+jobs:
+  nightly:
+    runs-on: [self-hosted, drone-aosp-builder]
+    timeout-minutes: 480
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./tools/build/sync-sources.sh
+      - run: ./tools/build/build-all.sh
+      - run: ./tools/test/run.sh --suite cuttlefish
+      - name: Fuzz (4h)
+        run: ./tools/test/run.sh --suite fuzz --duration 4h
+      - name: GPU bench on test Pixel
+        env: { ADB_SERIAL: ${{ secrets.PIXEL_BENCH_SERIAL }} }
+        run: ./tools/test/run.sh --suite e2e --test gpu-mali-performance --device "$ADB_SERIAL"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: nightly-logs, path: out/test-logs/ }
+
+  weekly-fuzz:
+    if: github.event.schedule == '0 5 * * 0'   # Sundays only
+    runs-on: [self-hosted, drone-aosp-builder]
+    timeout-minutes: 4500
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./tools/test/run.sh --suite fuzz --duration 72h

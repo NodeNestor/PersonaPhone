@@ -1,0 +1,18 @@
+cc_binary {
+    name: "android.hardware.radio-service.personaphone-virt",
+    srcs: ["src/*.cpp"],
+    init_rc: ["ril-personaphone-virt.rc"],
+    vintf_fragments: ["ril-personaphone-virt.xml"],
+    shared_libs: [
+        "libbase", "liblog", "libutils", "libbinder_ndk",
+        "android.hardware.radio-V2-ndk",
+        "android.hardware.radio.network-V2-ndk",
+        "android.hardware.radio.voice-V2-ndk",
+        "android.hardware.radio.data-V2-ndk",
+        "android.hardware.radio.sms-V2-ndk",
+        "android.hardware.radio.sim-V2-ndk",
+    ],
+    static_libs: ["libpersonaphone-guest-common"],
+    vendor: true,
+    cflags: ["-Wall", "-Werror"],
+}

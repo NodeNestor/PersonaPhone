@@ -1,0 +1,5 @@
+# pKVM HVC surface, lightly fuzzed via /dev/kvm vector.
+include <linux/kvm.h>
+resource kvm_fd[fd]
+openat$kvm(fd const[AT_FDCWD], file ptr[in, string["/dev/kvm"]], flags const[O_RDWR], mode const[0]) kvm_fd
+ioctl$KVM_PERSONAPHONE_HVC_SNAPSHOT(fd kvm_fd, cmd const[KVM_PERSONAPHONE_HVC_SNAPSHOT], arg ptr[in, array[int8]])

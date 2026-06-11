@@ -1,0 +1,9 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+cc_binary {
+    name: "personaphone-pkvm-probe",
+    srcs: ["src/main.cpp"],
+    cflags: ["-Wall", "-Werror"],
+}

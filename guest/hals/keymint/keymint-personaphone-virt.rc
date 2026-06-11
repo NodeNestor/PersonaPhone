@@ -1,0 +1,4 @@
+service vendor.keymint-personaphone-virt /vendor/bin/hw/android.hardware.keymint-service.personaphone-virt
+    class hal
+    user system
+    group system keystore
